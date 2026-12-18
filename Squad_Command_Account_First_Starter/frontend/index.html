@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101713">
+<title>Squad Command | BAED · BBA · IT</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23101713%27%2F%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2758%27%20height%3D%2758%27%20rx%3D%2711%27%20fill%3D%27none%27%20stroke%3D%27%23c7f36b%27%20stroke-width%3D%273%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2743%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%20Narrow%2CArial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2730%27%20fill%3D%27%23c7f36b%27%3ESC%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta name="description" content="Squad Command: university football team management for BAED, BBA and IT.">
+<script id="sc-boot-reporter">
+(function(){var box;function say(t){if(!box){box=document.createElement("div");box.setAttribute("style","position:fixed;z-index:99999;left:0;right:0;top:0;padding:12px 16px;background:#3a2420;color:#ffd7d1;font:13px/1.5 Arial,sans-serif");(document.body||document.documentElement).appendChild(box)}var p=document.createElement("div");p.textContent=t;box.appendChild(p)}
+window.addEventListener("error",function(e){var t=e.target;if(t&&(t.tagName==="SCRIPT"||t.tagName==="LINK")){var u=t.src||t.href||"";if(u.indexOf("fonts.g")<0)say("Could not load "+u+" - check this file is uploaded next to index.html and the name is exact (lowercase).")}else if(e.message){say("Page error: "+e.message)}},true);
+window.addEventListener("unhandledrejection",function(e){say("Error: "+((e.reason&&e.reason.message)||e.reason))});})();
+</script>
+<noscript><p style="padding:20px;font-family:Arial">Squad Command needs JavaScript. Please enable it in your browser.</p></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+
+<section id="auth" class="auth hidden">
+  <div class="auth-card">
+    <div class="brand-row"><div class="brand-mark"><span>SC</span><i></i></div><strong>SQUAD<span>COMMAND</span></strong></div>
+    <h1>ONE SQUAD.<br><em>ONE AMBITION.</em></h1>
+    <div class="filter-tabs"><button class="selected" data-auth="in">SIGN IN</button><button data-auth="up">REGISTER</button></div>
+    <form id="authForm" novalidate>
+      <div class="form-grid" id="regFields" hidden>
+        <div class="form-field full"><label for="aName">FULL NAME *</label><input id="aName" autocomplete="name"></div>
+        <div class="form-field"><label for="aNick">NICKNAME</label><input id="aNick"></div>
+        <div class="form-field"><label for="aDept">DEPARTMENT *</label><select id="aDept"><option>BAED</option><option>BBA</option><option>IT</option></select></div>
+        <div class="form-field"><label for="aPos">POSITION *</label><select id="aPos"><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
+        <div class="form-field"><label for="aPhoto">PHOTO (OPTIONAL)</label><input id="aPhoto" type="file" accept="image/*"></div>
+      </div>
+      <div class="form-field"><label for="aEmail">EMAIL *</label><input id="aEmail" type="email" autocomplete="email"></div>
+      <div class="form-field"><label for="aPass">PASSWORD *</label><div class="pass-wrap"><input id="aPass" type="password" autocomplete="current-password"><button type="button" id="togglePass" class="text-link">SHOW</button></div></div>
+      <div id="authMsg" class="auth-msg" role="alert"></div>
+      <button class="btn btn-lime btn-wide" id="authSubmit">SIGN IN</button>
+      <button type="button" class="text-link" id="forgotBtn">Forgot password?</button>
+    </form>
+  </div>
+</section>
+
+<section id="gate" class="auth">
+  <div class="auth-card"><div class="brand-row"><div class="brand-mark"><span>SC</span><i></i></div><strong>SQUAD<span>COMMAND</span></strong></div>
+    <h1 id="gateTitle">LOADING <em>SQUAD…</em></h1><p class="muted" id="gateText">Connecting to the club database.</p>
+    <button class="btn btn-lime hidden" id="gateRetry">CHECK AGAIN</button> <button class="btn btn-muted" data-signout>SIGN OUT</button></div>
+</section>
+
+<div class="app-shell hidden" id="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="overview"><div class="brand-mark"><span>SC</span><i></i></div><div><strong>SQUAD<span>COMMAND</span></strong><small>BAED · BBA · IT FOOTBALL</small></div></a>
+    <div class="season-card"><span class="live-dot"></span><div><small>ACTIVE CAMPAIGN</small><b>SEASON 2026</b></div></div>
+    <div class="nav-label">CLUBHOUSE</div>
+    <nav class="main-nav">
+      <button class="nav-link active" data-page="overview"><span class="nav-icon">◫</span> Overview</button>
+      <button class="nav-link" data-page="squad"><span class="nav-icon">♟</span> The squad <span class="nav-count" id="navPlayerCount">00</span></button>
+      <button class="nav-link" data-page="tactics"><span class="nav-icon">⌗</span> Tactics board</button>
+      <button class="nav-link" data-page="training"><span class="nav-icon">◎</span> Training ground</button>
+      <button class="nav-link" data-page="performance"><span class="nav-icon">↗</span> Performance</button>
+      <button class="nav-link" data-page="matches"><span class="nav-icon">⚑</span> Fixtures &amp; results</button>
+    </nav>
+    <div class="nav-label management-label">TEAM OPERATIONS</div>
+    <nav class="main-nav">
+      <button class="nav-link" data-page="attendance"><span class="nav-icon">✓</span> Attendance</button>
+      <button class="nav-link" data-page="assignments"><span class="nav-icon">▤</span> Player tasks</button>
+      <button class="nav-link" data-page="announcements"><span class="nav-icon">◉</span> Announcements</button>
+      <button class="nav-link hidden" id="hqNav" data-page="hq"><span class="nav-icon">★</span> Head Coach HQ <span class="nav-count" id="navPending">0</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="coach-mini"><div class="coach-avatar" id="meAvatar">SC</div><div><b id="meName">Player</b><small id="meRole"></small></div><span class="online-indicator"></span></div>
+      <button class="sidebar-help" id="avatarBtn">↑ <span>Change profile photo</span></button>
+      <input type="file" id="avatarFile" accept="image/*" hidden>
+      <button class="sidebar-help" data-signout>⎋ <span>Sign out</span></button>
+      <div class="sidebar-foot">SQUAD COMMAND <span>v2.0 · LIVE</span></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="mobileMenu" aria-label="Menu">☰</button><div class="crumb">CLUBHOUSE <span>/</span> <b id="crumbName">OVERVIEW</b></div></div>
+      <div class="topbar-right"><div class="system-status"><span class="live-dot"></span> LIVE · SUPABASE</div></div></header>
+
+    <section class="page active" id="page-overview">
+      <div class="hero"><div class="hero-image"></div><div class="hero-shade"></div>
+        <div class="hero-content"><div class="eyebrow"><span class="eyebrow-line"></span> THE STANDARD IS THE STANDARD <span class="hero-season">2026 / 27</span></div>
+          <h1>BUILT TO<br><em>COMPETE.</em></h1>
+          <p>One squad. Three departments. One ambition.<br>Every session matters. Every player counts.</p>
+          <div class="hero-actions"><button class="btn btn-lime" data-goto="squad">EXPLORE THE SQUAD <span>↗</span></button><button class="btn btn-glass" data-goto="tactics">VIEW TACTICS</button></div></div>
+        <div class="hero-bottom"><span>BAED · BBA · IT</span><span>DISCIPLINE / DEVELOPMENT / DOMINANCE</span><span class="hero-scroll">SCROLL TO EXPLORE ↓</span></div>
+        <div class="hero-stamp"><b>SC</b><span>EST.<br>2026</span></div></div>
+      <div class="section-heading"><div><div class="eyebrow dark-eyebrow">THE NUMBERS NEVER LIE</div><h2>CLUB <em>PULSE</em></h2></div><span class="updated-label"><i></i> LIVE FROM SUPABASE</span></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>REGISTERED PLAYERS</span><b class="stat-symbol">♟</b></div><div class="stat-value" id="statPlayers">—</div><div class="stat-bar"><i id="playersBar"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>TRAINING ATTENDANCE</span><b class="stat-symbol">◎</b></div><div class="stat-value" id="statAttendance">—</div><div class="stat-bar"><i id="attendanceBar"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>AVG. PLAYER RATING</span><b class="stat-symbol">↗</b></div><div class="stat-value" id="statRating">—</div><div class="stat-bar"><i id="ratingBar"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>SESSIONS COMPLETED</span><b class="stat-symbol">◷</b></div><div class="stat-value" id="statSessions">—</div><div class="stat-bar"><i id="sessionsBar"></i></div></article>
+      </div>
+      <div class="content-grid overview-grid"><section class="panel js-prog"></section><section class="panel js-potw"></section></div>
+      <div class="content-grid overview-grid">
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">MEET THE TEAM</span><h3>THE <em>SQUAD</em></h3></div><button class="text-link" data-goto="squad">FULL ROSTER ↗</button></div><div class="player-grid compact-grid" id="overviewPlayers"></div></section>
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">MATCHDAY INTELLIGENCE</span><h3>TACTICAL <em>SHAPE</em></h3></div><span class="formation-pill">4 — 3 — 3</span></div>
+          <div class="mini-pitch"><div class="pitch-lines"><i class="center-circle"></i><i class="box top-box"></i><i class="box bottom-box"></i></div><div class="pitch-players" id="miniPitch"></div></div>
+          <div class="pitch-foot"><span><i class="dot lime-dot"></i> ACTUAL SQUAD ONLY</span><button class="text-link" data-goto="tactics">OPEN BOARD ↗</button></div></section>
+      </div>
+      <div class="content-grid lower-grid">
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">CONSISTENCY GETS REWARDED</span><h3>TOP <em>PERFORMERS</em></h3></div><button class="text-link" data-goto="performance">VIEW RANKINGS ↗</button></div><div id="topRankings" class="ranking-list"></div></section>
+        <section class="panel next-session" id="nextSession"></section>
+      </div>
+    </section>
+
+    <section class="page" id="page-squad">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">THE PEOPLE BEHIND THE BADGE</div><h1>THE <em>SQUAD.</em></h1><p>Every player has a role. Every role moves the team forward.</p></div></div>
+      <div class="toolbar"><div class="search-wrap">⌕ <input id="playerSearch" placeholder="Search name, nickname or position..." aria-label="Search players"></div>
+        <div class="filter-tabs"><button class="selected" data-filter="All">ALL PLAYERS</button><button data-filter="BAED">BAED</button><button data-filter="BBA">BBA</button><button data-filter="IT">IT</button></div></div>
+      <div class="player-grid full-player-grid" id="allPlayers"></div>
+    </section>
+
+    <section class="page" id="page-tactics">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">ON THE WHITEBOARD</div><h1>TACTICAL <em>BOARD.</em></h1><p>Set the shape. Assign positions. The head coach saves the lineup for the whole squad.</p></div>
+        <div class="formation-control"><label for="formationSelect">FORMATION</label><select id="formationSelect"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option></select></div></div>
+      <div class="tactics-layout"><div class="large-pitch"><div class="pitch-lines"><i class="center-circle"></i><i class="box top-box"></i><i class="box bottom-box"></i><i class="goal top-goal"></i><i class="goal bottom-goal"></i><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div><div id="tacticalPlayers" class="tactical-players"></div></div>
+        <aside class="panel"><span class="eyebrow dark-eyebrow">SQUAD SELECTION</span><h3>THE <em>STARTING XI</em></h3><div id="selectedSlot" class="selected-slot">SELECT A POSITION ON THE PITCH</div><div id="availablePlayers" class="available-players"></div>
+          <div class="tactics-note">TACTICAL NOTE <textarea id="tacticalNote" placeholder="e.g. Press high in the first 15 minutes..."></textarea><button class="btn btn-lime btn-wide hidden" id="saveTactics" data-coach>SAVE TACTICS</button></div></aside></div>
+    </section>
+
+    <section class="page" id="page-training">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">PREPARATION CREATES PERFORMANCE</div><h1>TRAINING <em>GROUND.</em></h1><p>Plan sessions, track the work and build consistency.</p></div><button class="btn btn-lime hidden" id="newSessionBtn" data-coach>＋ NEW SESSION</button></div>
+      <div class="training-feature"><div><span class="eyebrow">THE NEXT CHALLENGE</span><h2>NO SHORTCUTS.<br><em>JUST WORK.</em></h2><p>Training is where the standard is built. Record every session and keep the squad accountable.</p></div><div class="training-feature-mark">SC<span> / 26</span></div></div>
+      <div id="sessionsList" class="session-list"></div>
+    </section>
+
+    <section class="page" id="page-performance">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">MEASURE WHAT MATTERS</div><h1>PLAYER <em>PERFORMANCE.</em></h1><p>Every ranked player, first to last. Scores come straight from the database ranking view.</p></div></div>
+      <div class="toolbar"><div class="search-wrap">⌕ <input id="perfSearch" placeholder="Search player..." aria-label="Search leaderboard"></div><div class="filter-tabs" id="perfFilters"><button class="selected" data-pf="All">ALL</button><button data-pf="BAED">BAED</button><button data-pf="BBA">BBA</button><button data-pf="IT">IT</button></div></div>
+      <div class="content-grid overview-grid"><section class="panel js-prog"></section><section class="panel js-potw"></section></div>
+      <div class="row-actions"><button class="btn btn-muted" id="exportRank">EXPORT LEADERBOARD CSV</button></div>
+      <div class="performance-summary" id="performanceSummary"></div>
+      <div class="panel performance-table-panel"><div class="table-scroll"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>DEPT</th><th>POSITION</th><th>ATTENDANCE</th><th>OVERALL</th></tr></thead><tbody id="performanceRows"></tbody></table></div></div>
+      <div id="awaitList"></div>
+      <div class="score-guide"><b>HOW THE INDEX WORKS</b><span>Technical 25%</span><span>Fitness 20%</span><span>Tactical 15%</span><span>Consistency 15%</span><span>Attendance 10%</span><span>Teamwork 15%</span><small>Overall score is read from sc_player_rankings; it is not recalculated in the browser.</small></div>
+    </section>
+
+    <section class="page" id="page-matches">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">THE COMPETITIVE RECORD</div><h1>FIXTURES &amp; <em>RESULTS.</em></h1><p>Prepare for the next challenge and keep the record straight.</p></div><button class="btn btn-lime hidden" id="newFixtureBtn" data-coach>＋ ADD FIXTURE</button></div>
+      <div class="match-feature"><div><span class="eyebrow">MATCH CENTRE</span><h2>THE NEXT<br><em>TEST.</em></h2><p>Every match and every result, kept in one place.</p></div><div class="match-versus"><div class="club-crest">SC</div><span>VS</span><div class="opponent-crest">?</div></div></div>
+      <div id="fixturesList" class="session-list"></div>
+    </section>
+
+    <section class="page" id="page-attendance">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">SHOW UP. PUT IN THE WORK.</div><h1>ATTENDANCE <em>REGISTER.</em></h1><p>Mark each session's attendance and keep a reliable record.</p></div><div class="row-actions"><button class="btn btn-muted hidden" id="allPresent" data-coach>MARK ALL PRESENT</button><button class="btn btn-muted hidden" id="exportAtt" data-coach>EXPORT CSV</button><button class="btn btn-lime hidden" id="saveAttendance" data-coach>SAVE REGISTER</button></div></div>
+      <div class="attendance-toolbar"><div><b id="attendanceDateLabel">REGISTER</b><small>Choose the status for every player.</small></div><input type="date" id="attendanceDate" aria-label="Training date"></div>
+      <div class="panel attendance-panel"><div id="attendanceRows"></div></div>
+    </section>
+
+    <section class="page" id="page-assignments">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">INDIVIDUAL ACCOUNTABILITY</div><h1>PLAYER <em>TASKS.</em></h1><p>Assigned work, tracked to completion.</p></div><button class="btn btn-lime hidden" id="newTaskBtn" data-coach>＋ ASSIGN TASK</button></div>
+      <div id="tasksList" class="session-list"></div>
+    </section>
+
+    <section class="page" id="page-announcements">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">ONE TEAM. ONE MESSAGE.</div><h1>CLUB <em>ANNOUNCEMENTS.</em></h1><p>Keep every player informed and connected.</p></div><button class="btn btn-lime hidden" id="newAnnouncementBtn" data-coach>＋ NEW ANNOUNCEMENT</button></div>
+      <div id="announcementsList" class="announcement-list"></div>
+    </section>
+
+    <section class="page" id="page-hq">
+      <div class="page-title-row"><div><div class="eyebrow dark-eyebrow">PRIVATE · HEAD COACH ONLY</div><h1>HEAD COACH <em>HQ.</em></h1><p>Approvals, assessments and the state of the squad at a glance.</p></div></div>
+      <div class="stats-grid" id="hqStats"></div>
+      <div class="content-grid overview-grid">
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">NEW REGISTRATIONS</span><h3>PENDING <em>APPROVALS</em></h3></div></div><div id="pendingList" class="session-list"></div></section>
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">DAILY PROGRESS</span><h3>RECORD <em>ASSESSMENT</em></h3></div></div>
+          <form id="assessForm"><div class="form-field"><label for="asPlayer">PLAYER</label><select id="asPlayer"></select></div><div id="asSliders"></div>
+            <div class="form-field"><label for="asNotes">PRIVATE COACH NOTES</label><textarea id="asNotes"></textarea></div>
+            <label class="check"><input type="checkbox" id="asPub"> Publish to rankings</label><button class="btn btn-lime btn-wide" id="asSave">SAVE ASSESSMENT</button></form></section>
+        <section class="panel full-row"><div class="panel-heading"><div><span class="eyebrow dark-eyebrow">LATEST ENTRIES</span><h3>RECENT <em>ASSESSMENTS</em></h3></div></div><div id="recentAssess" class="session-list"></div></section>
+      </div>
+    </section>
+
+    <footer class="main-footer"><span>© 2026 SQUAD COMMAND · BAED · BBA · IT</span><span>BUILT FOR THE LOVE OF THE GAME <b>●</b></span></footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow dark-eyebrow">SQUAD COMMAND</span><h2 id="modalTitle"></h2></div><button class="modal-close" id="modalClose" aria-label="Close">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
